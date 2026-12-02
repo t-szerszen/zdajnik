@@ -119,7 +119,7 @@ class UserProgress
   public function hasAnsweredQuestion(int $userId, int $questionId): bool
   {
     $sql = "SELECT 1 FROM user_progress
-            WHERE user_id = ? AND question_id = ? AND attempts_count > 0
+            WHERE user_id = ? AND question_id = ? AND (correct_count + incorrect_count) > 0
             LIMIT 1";
 
     return (bool) $this->db->fetch($sql, [$userId, $questionId]);

@@ -95,7 +95,8 @@ class Question
   }
 
   /**
-   * Pobiera pytania, których użytkownik jeszcze nigdy nie widział (tryb nauki).
+   * Pobiera pytania, na które użytkownik jeszcze nie odpowiedział (tryb nauki).
+   * Pytania tylko pominięte w teście nadal liczą się jako nieodkryte.
    *
    * @param int $userId ID użytkownika.
    * @param array<int> $subjectIds Lista tematów.
@@ -111,7 +112,8 @@ class Question
     }
 
     $sql = $this->getBaseSelectionSql() . "
-                LEFT JOIN user_progress up ON q.id = up.question_id AND up.user_id = ? 
+                LEFT JOIN user_progress up ON q.id = up.question_id AND up.user_id = ?
+                  AND (up.correct_count + up.incorrect_count) > 0
                 WHERE q.is_active = 1 AND qv.is_active = 1
                 AND up.question_id IS NULL
                 AND q.topic_id IN ($placeholders) 
@@ -252,7 +254,7 @@ class Question
                     JOIN questions q ON up.question_id = q.id
                     WHERE up.user_id = ? AND q.topic_id IN ($placeholders) AND q.exam_type_id = ?
                     AND q.is_active = 1 AND q.deleted_at IS NULL
-                    AND up.attempts_count > 0";
+                    AND (up.correct_count + up.incorrect_count) > 0";
     $answered = $this->db->fetch($sqlAnswered, array_merge([$userId], $subjectIds, [$examTypeId]));
 
     return [
