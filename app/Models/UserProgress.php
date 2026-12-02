@@ -150,7 +150,7 @@ class UserProgress
    */
   public function countAnsweredQuestionsForExam(int $userId, int $examTypeId): int
   {
-    $sql = "SELECT COUNT(up.id) as answered_count
+    $sql = "SELECT COUNT(*) as answered_count
             FROM user_progress up
             JOIN questions q ON up.question_id = q.id
             WHERE up.user_id = ? AND q.exam_type_id = ? AND (up.correct_count + up.incorrect_count) > 0";
