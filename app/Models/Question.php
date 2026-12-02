@@ -39,7 +39,11 @@ class Question
   /**
    * Bazowy fragment SQL łączący tabelę pytań z ich aktywnymi wersjami.
    * Centralizacja tego fragmentu ułatwia późniejsze modyfikacje struktury.
-   * 
+   *
+   * JOIN bierze wyłącznie NAJNOWSZĄ aktywną, nieusuniętą wersję pytania - bez tego
+   * dwie aktywne wersje dawały dwa wiersze, a więc to samo pytanie dwa razy w teście.
+   * Przy INNER JOIN warunki w ON działają jak w WHERE, więc odpada też miękko usunięte pytanie.
+   *
    * @return string Fragment zapytania JOIN.
    */
   private function getBaseSelectionSql(): string
@@ -57,6 +61,12 @@ class Question
                     qv.explanation
                 FROM questions q
                 JOIN question_versions qv ON q.id = qv.question_id
+                  AND q.deleted_at IS NULL
+                  AND qv.is_active = 1 AND qv.deleted_at IS NULL
+                  AND qv.version_num = (
+                      SELECT MAX(v.version_num) FROM question_versions v
+                      WHERE v.question_id = q.id AND v.is_active = 1 AND v.deleted_at IS NULL
+                  )
                 JOIN topics t ON q.topic_id = t.id";
   }
 
